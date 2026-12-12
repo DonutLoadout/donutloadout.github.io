@@ -1,0 +1,17 @@
+{
+  "name": "DonutLoadout",
+  "short_name": "DonutLoadout",
+  "description": "Free DonutSMP clients, cracked clients and Fabric mods for Minecraft 1.21.x and 26.x.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b0710",
+  "theme_color": "#0b0710",
+  "icons": [
+    {
+      "src": "favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

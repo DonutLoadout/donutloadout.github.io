@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 354 64" role="img" aria-labelledby="title desc">
+  <title id="title">DonutLoadout</title>
+  <desc id="desc">DonutLoadout wordmark with a donut ring and equip arrow.</desc>
+  <g>
+    <circle cx="32" cy="32" r="28" fill="#140c1b" stroke="#ff4d8d" stroke-width="3"/>
+    <circle cx="31" cy="32" r="15" fill="none" stroke="#ff4d8d" stroke-width="9"/>
+    <circle cx="31" cy="32" r="6.5" fill="#140c1b"/>
+    <path d="M42 23.5 54 32 42 40.5Z" fill="#6ee7ff"/>
+  </g>
+  <g font-family="Arial Black, Arial, sans-serif" font-weight="900" letter-spacing="-1.15">
+    <text x="78" y="40" fill="#fff8fb" font-size="26">DONUT</text>
+    <text x="173" y="40" fill="#ff4d8d" font-size="26">LOADOUT</text>
+  </g>
+</svg>

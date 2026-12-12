@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download Statistics | DonutLoadout</title>
+    <meta name="description" content="Private-link download statistics for DonutLoadout mods and clients.">
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+    <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+    <meta name="theme-color" content="#0b0710">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="manifest" href="site.webmanifest">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="detail-page stats-page">
+    <a class="skip-link" href="#stats-main">Skip to statistics</a>
+    <nav class="navbar detail-nav" aria-label="Statistics navigation">
+        <a class="logo home-logo" href="./" aria-label="DonutLoadout home"><img class="site-logo" src="logo.svg" alt="DonutLoadout" width="242" height="48"></a>
+        <div class="nav-links"><a href="./#mods">Clients</a><a href="./#testing">Testing</a><a href="./#installation">Install</a></div>
+        <a class="nav-cta" href="./#mods">View clients <span aria-hidden="true">↗</span></a>
+    </nav>
+
+    <main id="stats-main" class="stats-main">
+        <div class="container">
+            <header class="stats-hero">
+                <div><span class="stats-eyebrow"><i aria-hidden="true"></i> Private-link telemetry</span><h1>Download<br><em>statistics.</em></h1></div>
+                <div class="stats-intro"><p>Live download selections across the DonutLoadout catalog. Counts begin from the current tracking reset and update when a version download is selected.</p><span>No cookies · No personal data · Public aggregate counters</span></div>
+            </header>
+
+            <section class="stats-kpi-grid" aria-label="Download summary">
+                <article class="kpi-card"><span class="kpi-index">01</span><div><span class="kpi-label">Total downloads</span><strong class="kpi-val" id="total-dl-val">0</strong></div></article>
+                <article class="kpi-card"><span class="kpi-index">02</span><div><span class="kpi-label">Most selected</span><strong class="kpi-val highlight" id="top-mod-val">No downloads yet</strong></div></article>
+                <article class="kpi-card"><span class="kpi-index">03</span><div><span class="kpi-label">Tracked listings</span><strong class="kpi-val" id="active-mods-val">0</strong></div></article>
+                <article class="kpi-card"><span class="kpi-index">04</span><div><span class="kpi-label">Tracking status</span><strong class="kpi-val green" id="tracking-status">Live</strong></div></article>
+            </section>
+
+            <section class="stats-board" aria-labelledby="leaderboard-title">
+                <div class="stats-toolbar">
+                    <div><span>Collection / live</span><h2 id="leaderboard-title">Download leaderboard</h2></div>
+                    <div class="stats-toolbar-actions"><span class="live-status-indicator"><i aria-hidden="true"></i>Updated <time id="last-updated-text">now</time></span><button type="button" class="btn-refresh-stats" id="btn-refresh"><span class="material-symbols-outlined" id="refresh-icon" aria-hidden="true">sync</span>Refresh</button></div>
+                </div>
+                <div class="stats-table-card">
+                    <table class="stats-table">
+                        <thead><tr><th>Rank</th><th>Client / mod</th><th>Versions</th><th>Status</th><th class="numeric">Downloads</th><th><span class="sr-only">Open</span></th></tr></thead>
+                        <tbody id="stats-table-body"><tr><td colspan="6" class="stats-message"><span class="material-symbols-outlined spin" aria-hidden="true">sync</span>Loading counters…</td></tr></tbody>
+                    </table>
+                </div>
+                <p class="stats-footnote">This page is excluded from the sitemap, blocked in robots.txt, and marked noindex. Anyone with its direct URL can still open it.</p>
+            </section>
+        </div>
+    </main>
+
+    <footer class="home-footer detail-footer"><div class="container footer-grid"><a class="logo home-logo" href="./" aria-label="DonutLoadout home"><img class="site-logo" src="logo.svg" alt="DonutLoadout" width="242" height="48"></a><p>Aggregate download selections only. No visitor profiles are stored.</p><span>© 2026 DonutLoadout</span></div></footer>
+
+    <script>
+        const API_ROOT = 'https://countapi.mileshilliard.com/api/v1';
+        const COUNTER_PREFIX = 'donutloadout_download_v2_';
+        let isFetching = false;
+        const escapeHtml = (value = '') => String(value).replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[char]);
+        const formatNumber = value => Number(value || 0).toLocaleString();
+
+        async function fetchLiveCount(productId) {
+            try {
+                const key = encodeURIComponent(`${COUNTER_PREFIX}${productId}`);
+                const response = await fetch(`${API_ROOT}/get/${key}`, { cache: 'no-store' });
+                if (response.status === 404) return 0;
+                if (!response.ok) throw new Error(`Counter HTTP ${response.status}`);
+                const data = await response.json();
+                return Number(data.value) || 0;
+            } catch (error) { return 0; }
+        }
+
+        function renderRows(items) {
+            document.getElementById('stats-table-body').innerHTML = items.map((item, index) => {
+                const rank = index + 1;
+                const detected = String(item.status).trim().toUpperCase() === 'DETECTED';
+                return `<tr><td><span class="rank-badge ${rank <= 3 && item.liveHitCount > 0 ? `rank-${rank}` : ''}">${String(rank).padStart(2, '0')}</span></td><td><div class="mod-cell-info"><strong class="mod-cell-name">${escapeHtml(item.name)}</strong><span class="mod-cell-tags">${escapeHtml((item.tags || []).slice(0, 2).join(' · '))}</span></div></td><td><span class="version-pill">${escapeHtml(item.version)}</span></td><td><span class="status-badge ${detected ? 'detected' : ''}">${escapeHtml(item.status)}</span></td><td class="numeric"><strong class="dl-count-num">${formatNumber(item.liveHitCount)}</strong></td><td><a class="btn-table-view" href="clients/${encodeURIComponent(item.id)}/" aria-label="Open ${escapeHtml(item.name)}"><span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span></a></td></tr>`;
+            }).join('');
+        }
+
+        async function loadStats() {
+            if (isFetching) return;
+            isFetching = true;
+            const refreshIcon = document.getElementById('refresh-icon');
+            refreshIcon.classList.add('spin');
+            try {
+                const response = await fetch('./products.json', { cache: 'no-store' });
+                if (!response.ok) throw new Error(`Products HTTP ${response.status}`);
+                const products = (await response.json()).filter(product => product.visibility === true);
+                const counts = await Promise.all(products.map(product => fetchLiveCount(product.id)));
+                const stats = products.map((product, index) => ({ ...product, liveHitCount: counts[index] }));
+                stats.sort((a, b) => b.liveHitCount - a.liveHitCount || a.name.localeCompare(b.name));
+                const total = stats.reduce((sum, item) => sum + item.liveHitCount, 0);
+                const leader = stats.find(item => item.liveHitCount > 0);
+                document.getElementById('total-dl-val').textContent = formatNumber(total);
+                document.getElementById('top-mod-val').textContent = leader ? leader.name : 'No downloads yet';
+                document.getElementById('active-mods-val').textContent = formatNumber(stats.length);
+                document.getElementById('tracking-status').textContent = 'Live';
+                document.getElementById('last-updated-text').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                renderRows(stats);
+            } catch (error) {
+                document.getElementById('tracking-status').textContent = 'Unavailable';
+                document.getElementById('stats-table-body').innerHTML = '<tr><td colspan="6" class="stats-message stats-error">Statistics are temporarily unavailable. Please refresh to try again.</td></tr>';
+            } finally { isFetching = false; refreshIcon.classList.remove('spin'); }
+        }
+        document.getElementById('btn-refresh').addEventListener('click', loadStats);
+        window.addEventListener('DOMContentLoaded', loadStats);
+    </script>
+</body>
+</html>
