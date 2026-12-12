@@ -6,17 +6,22 @@ from __future__ import annotations
 import html
 import json
 import re
+from datetime import date
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE_URL = "https://DonutLoadout.github.io/"
-VERIFICATION_UPDATED = "2026-11-15"
+PUBLICATION_UPDATED = "2026-12-12"
 VERIFIED_VERSIONS = ["1.21.11", "26.2"]
 
 
 def esc(value: object) -> str:
     return html.escape(str(value), quote=True)
+
+
+def human_date(value: str) -> str:
+    return date.fromisoformat(value).strftime("%B %d, %Y").replace(" 0", " ")
 
 
 def absolute_asset(path: str) -> str:
@@ -81,7 +86,7 @@ def schema_for(product: dict, canonical: str, faq: list[dict[str, str]]) -> str:
                 "url": canonical,
                 "name": f"{product['name']} for DonutSMP",
                 "description": product["description"],
-                "dateModified": VERIFICATION_UPDATED,
+                "dateModified": PUBLICATION_UPDATED,
                 "author": {"@id": f"{SITE_URL}#organization"},
                 "publisher": {"@id": f"{SITE_URL}#organization"},
                 "breadcrumb": {"@id": f"{canonical}#breadcrumb"},
@@ -101,6 +106,7 @@ def schema_for(product: dict, canonical: str, faq: list[dict[str, str]]) -> str:
                 "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
                 "additionalProperty": [
                     {"@type": "PropertyValue", "name": "Owner-tested versions", "value": ", ".join(VERIFIED_VERSIONS)},
+                    {"@type": "PropertyValue", "name": "Owner test date", "value": product["tested_on"]},
                     {"@type": "PropertyValue", "name": "DonutSMP test status", "value": product.get("status", "")},
                 ],
             },
@@ -156,6 +162,7 @@ def render_product_page(product: dict, related: list[dict]) -> str:
     )[:158]
     faq = product_faq(product)
     schema = schema_for(product, canonical, faq)
+    tested_on = human_date(product["tested_on"])
     image = product.get("image", "")
     image_html = (
         f'<img src="{esc(page_asset(image))}" alt="{esc(product["name"])} interface" width="960" height="540">'
@@ -212,11 +219,11 @@ def render_product_page(product: dict, related: list[dict]) -> str:
     <main id="product-main" class="detail-main"><div class="container">
         <nav class="detail-breadcrumb" aria-label="Breadcrumb"><a href="../../">Home</a><span>/</span><a href="../../#mods">Clients</a><span>/</span><span>{esc(product['name'])}</span></nav>
         <section class="product-hero" aria-labelledby="product-title"><div class="product-copy"><div class="product-kicker"><span class="status-badge">{esc(product.get('status', 'LISTED'))}</span><span>{esc(product.get('loader', 'Fabric'))} · Owner tested on 1.21.11 &amp; 26.2</span></div><h1 id="product-title">{esc(product['name'])}</h1><p class="product-answer">{esc(product['name'])} is a DonutSMP client or utility listing manually tested by the DonutLoadout owner on Minecraft 1.21.11 and 26.2.</p><div class="tags">{tags}</div><div class="product-actions"><a href="#downloads" class="detail-download" id="download-link"><span class="material-symbols-outlined" aria-hidden="true">download</span>Choose version</a><a href="#compatibility" class="detail-secondary">View compatibility</a></div><p class="product-caution"><span class="material-symbols-outlined" aria-hidden="true">verified_user</span>Status reflects firsthand owner testing. Server and anti-cheat updates can change results after review.</p></div><div class="product-media">{image_html}</div></section>
-        <section class="product-facts" aria-label="Product facts"><div><span>Owner-tested versions</span><strong>1.21.11 / 26.2</strong></div><div><span>Status</span><strong>{esc(product.get('status', 'LISTED'))}</strong></div><div><span>Loader</span><strong>{esc(product.get('loader', 'Fabric'))}</strong></div><div><span>File size</span><strong>{esc(product.get('size', '—'))}</strong></div></section>
+        <section class="product-facts" aria-label="Product facts"><div><span>Owner-tested versions</span><strong>1.21.11 / 26.2</strong></div><div><span>Last owner test</span><strong>{esc(tested_on)}</strong></div><div><span>Status</span><strong>{esc(product.get('status', 'LISTED'))}</strong></div><div><span>Loader</span><strong>{esc(product.get('loader', 'Fabric'))}</strong></div><div><span>File size</span><strong>{esc(product.get('size', '—'))}</strong></div></section>
         <section class="detail-answer-section"><div class="detail-section-heading"><span>01 / Overview</span><h2>What is {esc(product['name'])}?</h2></div><div class="detail-prose"><p>{esc(product['description'])}</p><div class="requirement-block"><span>Requirements</span><div>{requirements}</div></div></div></section>
         <section class="detail-answer-section" id="compatibility"><div class="detail-section-heading"><span>02 / Compatibility</span><h2>Which Minecraft versions are available?</h2></div><div class="compatibility-panel"><p>This listing covers {esc(', '.join(product.get('supported_versions', [])))}. The DonutLoadout owner has directly tested the listed mod on Minecraft 1.21.11 and 26.2.</p><div class="compatibility-chips">{chips}</div></div></section>
         <section class="detail-columns"><article class="editorial-card"><span class="card-index">03 / Highlights</span><h2>What does it include?</h2><ul class="editorial-list">{highlights}</ul></article><article class="editorial-card"><span class="card-index">04 / Usage</span><h2>How do you use it?</h2><ol class="editorial-list numbered">{usage}</ol></article><article class="editorial-card"><span class="card-index">05 / Install</span><h2>How do you install it?</h2><ol class="editorial-list numbered"><li>Install the loader for the matching Minecraft version.</li><li>Add every dependency shown above.</li><li>Place the downloaded <code>.jar</code> in <code>.minecraft/mods</code>.</li><li>Launch the matching profile.</li></ol></article></section>
-        <section class="detail-answer-section"><div class="detail-section-heading"><span>06 / Verification</span><h2>How was this status tested?</h2></div><div class="compatibility-panel"><p>The DonutLoadout owner installed this listing with its stated requirements, launched it on Minecraft 1.21.11 and 26.2, exercised representative modules, and connected to DonutSMP while observing anti-cheat behavior.</p><p><strong>Undetectable</strong> means no detection occurred during those owner tests. <strong>True bypass</strong> means the claimed bypass function worked during those tests. Verification record updated November 15, 2026.</p></div></section>
+        <section class="detail-answer-section"><div class="detail-section-heading"><span>06 / Verification</span><h2>How was this status tested?</h2></div><div class="compatibility-panel"><p>The DonutLoadout owner installed this listing with its stated requirements, launched it on Minecraft 1.21.11 and 26.2, exercised representative modules, and connected to DonutSMP while observing anti-cheat behavior.</p><p><strong>Undetectable</strong> means no detection occurred during those owner tests. <strong>True bypass</strong> means the claimed bypass function worked during those tests. Last owner test: {esc(tested_on)}.</p></div></section>
         <section class="detail-faq-section"><div class="detail-section-heading"><span>07 / Answers</span><h2>Frequently asked questions</h2></div><div class="detail-faq-list">{faq_html}</div></section>
         <section class="related-section"><div class="detail-section-heading"><span>08 / Keep browsing</span><h2>Related DonutSMP clients</h2></div><div class="related-grid">{related_html}</div></section>
     </div></main>
@@ -269,7 +276,7 @@ def update_homepage(products: list[dict]) -> None:
 
 def write_sitemap(products: list[dict]) -> None:
     urls = [SITE_URL] + [f"{SITE_URL}clients/{product['id']}/" for product in products]
-    entries = "\n".join(f"  <url>\n    <loc>{url}</loc>\n    <lastmod>{VERIFICATION_UPDATED}</lastmod>\n  </url>" for url in urls)
+    entries = "\n".join(f"  <url>\n    <loc>{url}</loc>\n    <lastmod>{PUBLICATION_UPDATED}</lastmod>\n  </url>" for url in urls)
     sitemap = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{entries}\n</urlset>\n'
     (ROOT / "sitemap.xml").write_text(sitemap, encoding="utf-8", newline="\n")
 
